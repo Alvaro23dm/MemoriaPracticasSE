@@ -1,7 +1,7 @@
-# Memoria de Prácticas: Sistemas Distribuidos
+# Memoria de Prácticas: Sistemas Empotrados
 
 **Autor:**   
-**Asignatura:** Sistemas Distribuidos  
+**Asignatura:** Sistemas Empotrados  
 
 ---
 
@@ -12,7 +12,7 @@
 ---
 
 ## Práctica 1: Entrada-salida
-#### Inicialización y Configuración del Chip
+### Inicialización y Configuración del Chip
 ```c
 #pragma config ICS = PGD1               // ICD Communication Channel Select bits (Communicate on PGEC1 and PGED1)
 #pragma config JTAGEN = OFF             // JTAG Enable bit (JTAG is disabled)
@@ -45,8 +45,8 @@
 #pragma config GWRP = OFF               // General Segment Write-Protect bit (General Segment may be written)
 #pragma config GCP = OFF                // General Segment Code-Protect bit (General Segment Code protect is Disabled)
 ```
-### Primer apartado:
-Debe construirse un programa que configure el sistema de reloj del sistema para trabajar a la frecuencia del cristal (7,3728MHz), haciendo que de forma indefinida cambie el estado del pin 8 del puerto B.
+### Primer apartado
+Debe construirse un programa que configure el sistema de reloj para trabajar a la frecuencia del cristal (7,3728 MHz), haciendo que de forma indefinida cambie el estado del pin 8 del puerto B.
 #### Código
 ```c
 #include "xc.h"
@@ -75,25 +75,26 @@ int main(void)
 ```
 #### Resultados
 <figure align="center">
-  <img src="resources/1-1a.png" width="500">
+  <img src="resources/Practica1/1-1.png" width="500">
   <figcaption><i>Figura 1: Resultado en osciloscopio práctica 1 ejercicio 1.</i></figcaption>
 </figure>
 <figure align="center">
-  <img src="resources/1-1b.png" width="500">
+  <img src="resources/Practica1/1-2.png" width="500">
   <figcaption><i>Figura 2: Alimentación en práctica 1 ejercicio 1.</i></figcaption>
 </figure>
 
-### Segundo apartado:
-Debe modificarse el programa anterior para que active el sistema de multiplicación de frecuencia del cristal del micro para conseguir una frecuencia Fosc de 119.808 MHz.
+### Segundo apartado
+Debe modificarse el programa anterior para que active el sistema de multiplicación de frecuencia del cristal del micro para conseguir una frecuencia $F_{OSC}$ de 119,808 MHz.
 #### Cálculo de parámetros del PLL
 
 **Variables iniciales:**
 Por tanteo:
 * `PLLPOST = 0` $\rightarrow N_2 = 2$
 * `PLLPRE = 0` $\rightarrow N_1 = 2$
+
 Obtenido mediante enunciado:
-* $F_{IN} = 7,3728$
-* $F_{OSC} = 119,808$
+* $F_{IN} = 7,3728\text{ MHz}$
+* $F_{OSC} = 119,808\text{ MHz}$
 
 **Desarrollo analítico:**
 $$F_{OSC} = F_{IN} \times \left( \frac{M}{N_1 \times N_2} \right)$$
@@ -137,14 +138,14 @@ int main(void)
     }
 }
 ```
-#### Pruebas y Resultados
+#### Resultados
 <figure align="center">
-  <img src="resources/1-2b.png" width="500">
+  <img src="resources/Practica1/2-2.png" width="500">
   <figcaption><i>Figura 3: Resultado en osciloscopio práctica 1 ejercicio 2.</i></figcaption>
 </figure>
 
 ## Práctica 2: Timers
-#### Inicialización y Configuración del Chip
+### Inicialización y Configuración del Chip
 ```c
 // FICD
 #pragma config ICS = PGD1               // ICD Communication Channel Select bits (Communicate on PGEC1 and PGED1)
@@ -178,7 +179,7 @@ int main(void)
 #pragma config GWRP = OFF               // General Segment Write-Protect bit (General Segment may be written)
 #pragma config GCP = OFF                // General Segment Code-Protect bit (General Segment Code protect is Disabled)
 ```
-### Primer apartado:
+### Primer apartado
 Debe configurarse el timer 1 para que genere una interrupción cada 100 ms. Cada vez que se active la interrupción debe cambiarse el estado del pin 8 del puerto B.
 #### Código
 ```c
@@ -239,16 +240,16 @@ void __attribute__((interrupt(no_auto_psv))) _T1Interrupt(void)
 ```
 #### Resultados
 <figure align="center">
-  <img src="resources/2-1a.png" width="500">
-  <figcaption><i>Figura 1: Resultado en osciloscopio práctica 2 ejercicio 1.</i></figcaption>
+  <img src="resources/Practica2/2-1a.png" width="500">
+  <figcaption><i>Figura 4: Resultado en osciloscopio práctica 2 ejercicio 1.</i></figcaption>
 </figure>
 <figure align="center">
-  <img src="resources/2-1b.png" width="500">
-  <figcaption><i>Figura 2: Alimentación en práctica 2 ejercicio 1.</i></figcaption>
+  <img src="resources/Practica2/2-1b.png" width="500">
+  <figcaption><i>Figura 5: Alimentación en práctica 2 ejercicio 1.</i></figcaption>
 </figure>
 
-### Segundo apartado:
-Deben configurarse los timers 4 y 5 para que trabajen de forma conjunta, debiendo generar una interrupción cada 5s. Cada vez que se active la interrupción debe cambiarse el estado del pin 8 del puerto B.
+### Segundo apartado
+Deben configurarse los timers 4 y 5 para que trabajen de forma conjunta, debiendo generar una interrupción cada 5 s. Cada vez que se active la interrupción debe cambiarse el estado del pin 8 del puerto B.
 #### Código
 ```c
 #include "xc.h"
@@ -310,12 +311,12 @@ void __attribute__((interrupt(no_auto_psv))) _T5Interrupt(void)
 ```
 #### Resultados
 <figure align="center">
-  <img src="resources/2-2a.png" width="500">
-  <figcaption><i>Figura 4: Resultado en osciloscopio práctica 2 ejercicio 2.</i></figcaption>
+  <img src="resources/Practica2/2-2a.png" width="500">
+  <figcaption><i>Figura 6: Resultado en osciloscopio práctica 2 ejercicio 2.</i></figcaption>
 </figure>
 <figure align="center">
-  <img src="resources/2-2b.png" width="500">
-  <figcaption><i>Figura 5: Alimentación en práctica 2 ejercicio 2.</i></figcaption>
+  <img src="resources/Practica2/2-2b.png" width="500">
+  <figcaption><i>Figura 7: Alimentación en práctica 2 ejercicio 2.</i></figcaption>
 </figure>
 
 
