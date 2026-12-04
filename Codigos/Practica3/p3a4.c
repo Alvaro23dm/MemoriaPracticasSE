@@ -1,169 +1,162 @@
-
-
-
+/*
+ * Práctica 3 (USART) - Apartado 4: eco de los caracteres recibidos
+ *
+ * Resumen:
+ *  - Cada carácter recibido genera una interrupción y se devuelve por la misma USART.
+ *  - Reloj: 119.808 MHz (Fcy = 59.904 MHz) a partir del cristal de 7.3728 MHz.
+ *  - USART1: 9600 baudios, 8 bits, sin paridad, 1 bit de stop.
+ *  - Pines: RX = RPI44 (RB12), TX = RP43 (RB11).
+ */
 
 // DSPIC33EP512GM604 Configuration Bit Settings
 
 // 'C' source line config statements
 
 // FICD
-#pragma config ICS = PGD1               // ICD Communication Channel Select bits (Communicate on PGEC1 and PGED1)
-#pragma config JTAGEN = OFF             // JTAG Enable bit (JTAG is disabled)
+#pragma config ICS = PGD1               // Comunicación con el depurador por PGEC1 y PGED1
+#pragma config JTAGEN = OFF             // JTAG desactivado
 
 // FPOR
-#pragma config BOREN = ON               //  (BOR is enabled)
-#pragma config ALTI2C1 = OFF            // Alternate I2C1 pins (I2C1 mapped to SDA1/SCL1 pins)
-#pragma config ALTI2C2 = OFF            // Alternate I2C2 pins (I2C2 mapped to SDA2/SCL2 pins)
-#pragma config WDTWIN = WIN25           // Watchdog Window Select bits (WDT Window is 25% of WDT period)
+#pragma config BOREN = ON               // Reset por bajada de tensión activado
+#pragma config ALTI2C1 = OFF            // I2C1 en los pines SDA1/SCL1
+#pragma config ALTI2C2 = OFF            // I2C2 en los pines SDA2/SCL2
+#pragma config WDTWIN = WIN25           // Ventana del watchdog (no se usa)
 
 // FWDT
-#pragma config WDTPOST = PS1024         // Watchdog Timer Postscaler bits (1:32,768)
-#pragma config WDTPRE = PR32            // Watchdog Timer Prescaler bit (1:128)
-#pragma config PLLKEN = ON              // PLL Lock Enable bit (Clock switch to PLL source will wait until the PLL lock signal is valid.)
-#pragma config WINDIS = OFF             // Watchdog Timer Window Enable bit (Watchdog Timer in Non-Window mode)
-#pragma config FWDTEN = OFF             // Watchdog Timer Enable bit (Watchdog timer enabled/disabled by user software)
+#pragma config WDTPOST = PS1024         // Postescalado del watchdog (no se usa)
+#pragma config WDTPRE = PR32            // Preescalado del watchdog (no se usa)
+#pragma config PLLKEN = ON              // El cambio de reloj espera a que la PLL esté enganchada
+#pragma config WINDIS = OFF             // Watchdog sin ventana (no se usa)
+#pragma config FWDTEN = OFF             // Watchdog desactivado
 
 // FOSC
-#pragma config POSCMD = XT              // Primary Oscillator Mode Select bits (XT Crystal Oscillator Mode)
-#pragma config OSCIOFNC = OFF           // OSC2 Pin Function bit (OSC2 is clock output)
-#pragma config IOL1WAY = ON             // Peripheral pin select configuration (Allow only one reconfiguration)
-#pragma config FCKSM = CSECMD           // Clock Switching Mode bits (Clock switching is enabled,Fail-safe Clock Monitor is disabled)
+#pragma config POSCMD = XT              // Oscilador primario: cristal en modo XT
+#pragma config OSCIOFNC = OFF           // Función del pin OSC2
+#pragma config IOL1WAY = ON             // Los pines remapeables solo se pueden configurar una vez
+#pragma config FCKSM = CSECMD           // Cambio de reloj permitido, monitor de fallos desactivado
 
 // FOSCSEL
-#pragma config FNOSC = PRI              // Oscillator Source Selection (Primary Oscillator (XT, HS, EC))
-#pragma config PWMLOCK = OFF            // PWM Lock Enable bit (PWM registers may be written without key sequence)
-#pragma config IESO = ON                // Two-speed Oscillator Start-up Enable bit (Start up device with FRC, then switch to user-selected oscillator source)
+#pragma config FNOSC = PRI              // Arranca con el oscilador primario (el cristal)
+#pragma config PWMLOCK = OFF            // Registros del PWM sin clave de bloqueo
+#pragma config IESO = ON                // Arranca con el FRC y luego cambia al oscilador elegido
 
 // FGS
-#pragma config GWRP = OFF               // General Segment Write-Protect bit (General Segment may be written)
-#pragma config GCP = OFF                // General Segment Code-Protect bit (General Segment Code protect is Disabled)
+#pragma config GWRP = OFF               // Memoria sin protección contra escritura
+#pragma config GCP = OFF                // Memoria sin protección de código
 
 // #pragma config statements should precede project file includes.
 // Use project enums instead of #define for ON and OFF.
 
 
 #include "xc.h"
-#include <libpic30.h> // Needed for delay32
+#include <libpic30.h> // Para __delay32
+
+
+/* ------------------------------------------------------------------------- */
+/*  Reloj                                                                   */
+/* ------------------------------------------------------------------------- */
 
 void init_clock_signal(void)
 {
-    RCONbits.SWDTEN = 0; // Disable Watchdog Timer
+    RCONbits.SWDTEN = 0; // Desactiva el watchdog
 
-    // This chip is taged with I-Temp stamp (-I/SP) then the temperature range
-    // is -40ºC to 85ºC which implies a maximum of 70 MIPS (Fosc = 140 MHz)
-    // Chapter 33.1 DC characteristics in dsPIC33EP512GM604 manual.
-    
-    // We take a conservative configuration
-    
-    // Configure Oscillator to operate the device at 40 Mhz
-    // Fosc = Fin*M/(N1*N2), Fcy = Fosc/2
+    // El chip es de temperatura industrial (-40ºC a 85ºC): como máximo 70 MIPS
+    // (Fosc = 140 MHz). Se usa una configuración conservadora.
+
+    // Fosc = Fin*M/(N1*N2) y Fcy = Fosc/2
     // Fosc = 7.3728*65/(2*2) = 119.808 MHz
     // Fcy = Fosc/2 = 59.904 MHz
 
-    // Configure PLL prescaler, PLL postscaler and PLL divisor
+    PLLFBDbits.PLLDIV = 63; // M = PLLDIV + 2 = 65  ->  PLLDIV = 63
+    CLKDIVbits.PLLPOST = 0; // N2 = 2
+    CLKDIVbits.PLLPRE = 0;  // N1 = 2
 
-    PLLFBDbits.PLLDIV = 63; // M = PLLDIV + 2 = 65 -> PLLDIV = 65 - 2 = 63
-    CLKDIVbits.PLLPOST = 0; // N2 = 2 (Output/2)
-    CLKDIVbits.PLLPRE = 0; // N1 = 2 (Input/2)
-    
-    // clock switching to incorporate PLL
-    __builtin_write_OSCCONH(0x03); // Initiate Clock Switch to Primary
-    __builtin_write_OSCCONL(0x01); // Start clock switching
+    // Cambio de reloj para usar la PLL
+    __builtin_write_OSCCONH(0x03); // Pide el oscilador primario con PLL
+    __builtin_write_OSCCONL(0x01); // Empieza el cambio
 
-    while (OSCCONbits.COSC != 0b011); // Wait for Clock switch to occur
-    while (OSCCONbits.LOCK != 1) {}; // Wait for PLL to lock (If LOCK = 1 -> PLL start-up timer is satisfied)
-
+    while (OSCCONbits.COSC != 0b011); // Espera a que el cambio se haga
+    while (OSCCONbits.LOCK != 1) {};  // Espera a que la PLL esté enganchada
 }
 
-
+/* ------------------------------------------------------------------------- */
+/*  USART1                                                                  */
+/* ------------------------------------------------------------------------- */
 
 void init_uart1(void)
 {
-     /* Specified pins for UART1 */
-    
-    /* RX RPI44 */
-    RPINR18bits.U1RXR = 0b0101100;
-    TRISBbits.TRISB12 = 1;
-    
-    /* TX RP43 */
-    RPOR4bits.RP43R = 0b000001;
-    TRISBbits.TRISB11 = 0;
-    
-    
-    /* Configure UART */
-    U1MODEbits.USIDL = 0; //Continues module operation in Idle mode
-    U1MODEbits.IREN = 0; //IrDA encoder and decoder are disabled
-    U1MODEbits.UEN = 0b00; //UxTX and UxRX pins are enabled and used; UxCTS and UxRTS/BCLKx pins are controlled by PORT latches
-    U1MODEbits.WAKE = 0; //No wake-up is enabled
-    U1MODEbits.LPBACK = 0; //Loopback mode is disabled
-    U1MODEbits.ABAUD = 0; //Baud rate measurement is disabled or has completed
-    U1MODEbits.URXINV = 0; //UxRX Idle state is ?1?
-    U1MODEbits.BRGH = 0; //BRG generates 16 clocks per bit period (16x baud clock, Standard mode)
-    U1MODEbits.PDSEL = 0b00; //8-bit data, no parity
-    U1MODEbits.STSEL = 0; //One Stop bit
-    
-    
-    U1STAbits.URXISEL = 0b00; //nterrupt is set when any character is received and transferred from the UxRSR to the receive buffer; receive buffer has one or more characters
-    
-    // U1BRG = (Fcy/(16*Baud_rate) -1)
-    //U1BRG =  (59.904 /(16*9600)-1);           
-    U1BRG = 389;  
-    
-    U1MODEbits.UARTEN = 1; //UARTx is enabled; all UARTx pins are controlled by UARTx as defined by UEN<1:0>
-    U1STAbits.UTXEN = 1; //Transmit is enabled, UxTX pin is controlled by UARTx
+    /* Pines de la UART1 */
 
-            
-    /* It is needed to wait one transmision bit to ensure start bit detection
-       in the connected receiver device.
-       When 9600 Baud rate is selected it is necessary to wait 104 us */
+    /* RX en RPI44 (RB12) */
+    RPINR18bits.U1RXR = 0b0101100;  // RPI44 = 44
+    TRISBbits.TRISB12 = 1;          // Entrada
 
-    __delay32(5710); 
-    
-    //__C30_UART = 1; // Redirects printf output to UART1
+    /* TX en RP43 (RB11) */
+    RPOR4bits.RP43R = 0b000001;     // Código 1 = U1TX
+    TRISBbits.TRISB11 = 0;          // Salida
+
+
+    /* Configuración de la UART: 9600 baudios, 8N1 */
+    U1MODEbits.USIDL = 0;           // Sigue funcionando en modo Idle
+    U1MODEbits.IREN = 0;            // Sin IrDA
+    U1MODEbits.UEN = 0b00;          // Solo se usan los pines TX y RX
+    U1MODEbits.WAKE = 0;            // Sin despertar por la línea RX
+    U1MODEbits.LPBACK = 0;          // Sin bucle interno
+    U1MODEbits.ABAUD = 0;           // Sin autodetección de baudios
+    U1MODEbits.URXINV = 0;          // RX en reposo a '1'
+    U1MODEbits.BRGH = 0;            // 16 ciclos de reloj por bit
+    U1MODEbits.PDSEL = 0b00;        // 8 bits de datos, sin paridad
+    U1MODEbits.STSEL = 0;           // 1 bit de stop
+
+    U1STAbits.URXISEL = 0b00;       // Interrupción de RX con cada carácter recibido
+
+    // U1BRG = Fcy/(16*baudios) - 1 = 59904000/(16*9600) - 1 = 389
+    U1BRG = 389;
+
+    U1MODEbits.UARTEN = 1;          // Activa la UART
+    U1STAbits.UTXEN = 1;            // Activa la transmisión (siempre después de UARTEN)
+
+    /* Hay que esperar un tiempo de bit para que el receptor detecte el bit de start.
+       A 9600 baudios es aproximadamente 104 us. */
+    __delay32(5710);
+
 }
 
-/* ---- Apartado 4, versión CON INTERRUPCIÓN de recepción ---- */
-
-void init_ports(void)
-{
-    TRISBbits.TRISB8 = 0;   // RB8 como salida (LED de depuración, opcional)
-    LATBbits.LATB8 = 0;
-}
+/* ------------------------------------------------------------------------- */
+/*  Interrupción de recepción                                               */
+/* ------------------------------------------------------------------------- */
 
 void init_uart1_rx_interrupt(void)
 {
-    U1STAbits.URXISEL = 0b00; // Flag cuando llega 1 carácter
-    IPC2bits.U1RXIP = 4;      // Prioridad 4 (cualquiera de 1 a 7 vale; 0 = deshabilitada)
-    IFS0bits.U1RXIF = 0;      // Borra el flag ANTES de habilitar
-    IEC0bits.U1RXIE = 1;      // Habilita la interrupción de RX de la UART1
+    IPC2bits.U1RXIP = 4;             // Prioridad (de 1 a 7; 0 la desactiva)
+    IFS0bits.U1RXIF = 0;             // Borra el aviso antes de activar la interrupción
+    IEC0bits.U1RXIE = 1;             // Activa la interrupción de recepción de la UART1
 }
 
+void __attribute__((interrupt(no_auto_psv))) _U1RXInterrupt(void)
+{
+    IFS0bits.U1RXIF = 0;             // Borra el aviso
+
+    while (U1STAbits.URXDA) {        // Mientras haya caracteres recibidos
+        char dato = U1RXREG;         // Lee el car�cter (al leerlo sale del buffer)
+        while (U1STAbits.UTXBF);     // Espera hueco en el buffer de transmisi�n
+        U1TXREG = dato;              // Lo devuelve: eco
+    }
+
+    if (U1STAbits.OERR) {            // Si el buffer se desborda, la UART deja de recibir
+        U1STAbits.OERR = 0;          // hasta que se borra este error
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/*  main                                                                    */
+/* ------------------------------------------------------------------------- */
+
 int main(void) {
-    init_clock_signal();      // Igual que en los apartados 2 y 3 (con los #pragma de arriba)
-    init_ports();
+    init_clock_signal();
     init_uart1();
     init_uart1_rx_interrupt();
 
-    while (1) {
-        // La CPU queda libre: el eco lo hace la interrupción
-    }
+    while (1) {}                     // Todo el trabajo lo hace la interrupción
     return 0;
-}
-
-// Nombre EXACTO del vector: _U1RXInterrupt. Ojo: __attribute__ lleva dos guiones bajos delante y detrás
-void __attribute__((interrupt(no_auto_psv))) _U1RXInterrupt(void)
-{
-    LATBbits.LATB8 ^= 1;           // Depuración: el LED cambia cada vez que entra (quítalo si no tienes LED)
-
-    if (U1STAbits.OERR) {          // Si hubo desbordamiento, la UART deja de recibir
-        U1STAbits.OERR = 0;        // hasta que se borra OERR
-    }
-
-    while (U1STAbits.URXDA) {      // Vacía todo lo recibido
-        char dato = U1RXREG;       // Leer U1RXREG saca el carácter del buffer
-        while (U1STAbits.UTXBF);   // Espera hueco en el buffer de TX
-        U1TXREG = dato;            // Eco
-    }
-
-    IFS0bits.U1RXIF = 0;           // Borra el flag al final
 }
