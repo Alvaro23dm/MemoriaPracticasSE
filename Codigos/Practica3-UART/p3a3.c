@@ -1,14 +1,3 @@
-/*
- * Práctica 3 (USART) - Apartado 3: escribir de 0 a 9 con un periodo de 1 s
- *
- * Resumen:
- *  - Un timer (Timer4 + Timer5, 32 bits) interrumpe cada segundo.
- *  - En cada interrupción se envía un carácter, de '0' a '9' y vuelta a empezar.
- *  - Reloj: 119.808 MHz (Fcy = 59.904 MHz) a partir del cristal de 7.3728 MHz.
- *  - USART1: 9600 baudios, 8 bits, sin paridad, 1 bit de stop.
- *  - Pines: RX = RPI44 (RB12), TX = RP43 (RB11).
- */
-
 // DSPIC33EP512GM604 Configuration Bit Settings
 
 // 'C' source line config statements

@@ -1,17 +1,3 @@
-/*
- * Práctica 4 (CAD) - Apartado 2
- * Cada segundo toma una muestra de AN0 (tensión) y otra de AN1 (LDR, sensor de luz)
- * y las envía por la USART1.
- *
- * Resumen:
- *  - Reloj: 119.808 MHz (Fcy = 59.904 MHz).
- *  - USART1: 9600 baudios, 8 bits, sin paridad, 1 bit de stop.
- *  - CAD: 12 bits, canal 0 para las dos entradas (se cambia entre AN0 y AN1 por software),
- *    disparo manual, conversión por interrupción.
- *  - Un timer avisa cada segundo.
- *  - Estructura del programa: la de la guía del profesor (esperar_timer, esperar_ADC).
- */
-
 // DSPIC33EP512GM604 Configuration Bit Settings
 
 // 'C' source line config statements

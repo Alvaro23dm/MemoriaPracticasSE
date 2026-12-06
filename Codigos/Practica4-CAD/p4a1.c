@@ -1,15 +1,3 @@
-/*
- * Práctica 4 (CAD) - Apartado 1
- * Toma 3 muestras de tensión por segundo en AN0 y las envía por la USART1.
- *
- * Resumen:
- *  - Reloj: 119.808 MHz (Fcy = 59.904 MHz).
- *  - USART1: 9600 baudios, 8 bits, sin paridad, 1 bit de stop.
- *  - CAD: 12 bits, canal 0 (AN0), disparo manual, conversión por interrupción.
- *  - Un timer avisa cada 1/3 s para tomar una muestra.
- *  - Estructura del programa: la de la guía del profesor (esperar_timer, esperar_ADC).
- */
-
 // DSPIC33EP512GM604 Configuration Bit Settings
 
 // 'C' source line config statements

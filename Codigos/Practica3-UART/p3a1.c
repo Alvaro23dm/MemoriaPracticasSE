@@ -1,13 +1,3 @@
-/*
- * Práctica 3 (USART) - Apartado 1: configuración de la USART
- *
- * Resumen:
- *  - Solo configura el reloj y la USART1; el programa no envía nada.
- *  - Reloj: 119.808 MHz (Fcy = 59.904 MHz) a partir del cristal de 7.3728 MHz.
- *  - USART1: 9600 baudios, 8 bits, sin paridad, 1 bit de stop.
- *  - Pines: RX = RPI44 (RB12), TX = RP43 (RB11).
- */
-
 // DSPIC33EP512GM604 Configuration Bit Settings
 
 // 'C' source line config statements

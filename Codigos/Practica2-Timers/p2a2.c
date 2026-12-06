@@ -1,9 +1,3 @@
-/*
- * File:   newmainXC16.c
- * Author: alumno
- *
- * Created on 17 de octubre de 2026, 13:25
- */
 // FICD
 #pragma config ICS = PGD1               // ICD Communication Channel Select bits (Communicate on PGEC1 and PGED1)
 #pragma config JTAGEN = OFF             // JTAG Enable bit (JTAG is disabled)
@@ -78,7 +72,6 @@ void init_ports()
 
 void init_t1()
 {
-    //TMR4 = 0; //PROBLEMA SIMULADOR - no necesario
     T4CONbits.TSIDL = 1;
     T4CONbits.TGATE = 0;
     T4CONbits.TCS = 0;

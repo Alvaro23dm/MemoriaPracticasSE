@@ -1,15 +1,3 @@
-/*
- * Práctica 5 (WDT) - Apartado 1: periodo entre flancos de ~128 ms
- *
- * Resumen:
- *  - Reloj: Fosc = 119.808 MHz (Fcy = 59.904 MHz) a partir del cristal de 7.3728 MHz.
- *  - Pin de salida digital: RB8 (pin 8 del puerto B).
- *  - WDT activado por software (FWDTEN = OFF, RCONbits.SWDTEN = 1), alimentado por LPRC (~32 kHz).
- *  - Escalado: WDTPRE = PR32 (1:32 -> 1 ms) y WDTPOST = PS128 (1:128) -> ~128 ms entre flancos
- *    (alternativamente, PR128 + PS32 produce el mismo periodo nominal).
- *  - En el bucle infinito entra en Sleep(), despierta por time-out del WDT y conmuta RB8.
- */
-
 // DSPIC33EP512GM604 Configuration Bit Settings
 
 // 'C' source line config statements

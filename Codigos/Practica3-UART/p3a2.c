@@ -1,13 +1,3 @@
-/*
- * Práctica 3 (USART) - Apartado 2: escribir los caracteres de 0 a 9
- *
- * Resumen:
- *  - Escribe de uno en uno y sin parar los caracteres '0' a '9', sin pausa entre ellos.
- *  - Reloj: 119.808 MHz (Fcy = 59.904 MHz) a partir del cristal de 7.3728 MHz.
- *  - USART1: 9600 baudios, 8 bits, sin paridad, 1 bit de stop.
- *  - Pines: RX = RPI44 (RB12), TX = RP43 (RB11).
- */
-
 // DSPIC33EP512GM604 Configuration Bit Settings
 
 // 'C' source line config statements
