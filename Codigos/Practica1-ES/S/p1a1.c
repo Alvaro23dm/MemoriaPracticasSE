@@ -3,7 +3,7 @@
 #pragma config JTAGEN = OFF             // JTAG Enable bit (JTAG is disabled)
 
 // FPOR
-#pragma config BOREN = ON               //  (BOR is enabled)
+#pragma config BOREN = ON               // Brown-out Reset Enable bit (BOR is enabled)
 #pragma config ALTI2C1 = OFF            // Alternate I2C1 pins (I2C1 mapped to SDA1/SCL1 pins)
 #pragma config ALTI2C2 = OFF            // Alternate I2C2 pins (I2C2 mapped to SDA2/SCL2 pins)
 #pragma config WDTWIN = WIN25           // Watchdog Window Select bits (WDT Window is 25% of WDT period)
@@ -35,9 +35,9 @@
 
 #include "xc.h"
 
-void init_c_clock_signal()
+void init_clock_signal()
 {
-    RCONbits.SWDTEN =0;
+    RCONbits.SWDTEN = 0;
 }
 
 void init_ports()
@@ -47,13 +47,13 @@ void init_ports()
 
 int main(void) 
 {
-    init_c_clock_signal();
+    init_clock_signal();
     init_ports();
     
     
     while(1)
     {
-         PORTBbits.RB8 = !LATBbits.LATB8;
+        PORTBbits.RB8 = !LATBbits.LATB8;
     }
     
     return 0;

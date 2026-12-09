@@ -135,7 +135,6 @@ void init_adc(void)
     AD1CON1bits.AD12B = 1;  // Funcionamiento a 12 bits con un solo canal
     // 12 bits dan 4096 niveles (cada nivel son 0.806 mV). El canal 0 es el único que hay en 12 bits.
     AD1CON1bits.ADSIDL = 1; // El módulo se para si la CPU entra en modo Idle
-    // Es el valor de la plantilla. Da igual: este programa nunca entra en Idle.
     AD1CON1bits.FORM = 0;   // Resultado como entero: 0000 dddd dddd dddd
     // El resultado es directamente un número entre 0 y 4095.
 
@@ -169,7 +168,7 @@ void init_adc(void)
     // Es un reloj preciso y conocido.
 
 
-    AD1CON3bits.ADCS = 7; // MUY IMPORTANTE
+    AD1CON3bits.ADCS = 7; // Divisor del reloj del CAD (TAD >= 117.6 ns)
     // El reloj del CAD (TAD) debe durar al menos 117.6 ns en 12 bits.
     // TAD = (ADCS + 1) * 16.69 ns, porque un ciclo de Fcy dura 16.69 ns.
     // Con ADCS = 7: TAD = 8 * 16.69 = 133.5 ns, que cumple.
@@ -186,8 +185,7 @@ void init_adc(void)
     IEC0bits.AD1IE = 1;    // Activa la interrupción del CAD
 
     AD1CON1bits.ADON = 1;  // Enciende el CAD
-    // El CAD necesita 20 us para estabilizarse. No hay problema: la primera muestra
-    // se toma 1 s después.
+    // El CAD requiere 20 us de estabilización; la primera muestra se toma 1 s después.
 }
 
 volatile char esperar_ADC = 1;       // 1 = el main espera la conversión; la ISR lo pone a 0
@@ -237,7 +235,7 @@ void __attribute__((interrupt(no_auto_psv))) _T5Interrupt(void)
 /*  main                                                                     */
 /* ------------------------------------------------------------------------- */
 
-// Mide una entrada y devuelve el valor (0 a 4095). Sigue los pasos de la guía.
+// Mide una entrada analógica y devuelve el valor digitalizado (0 a 4095)
 int leer_entrada(unsigned char entrada)
 {
     AD1CHS0bits.CH0SA = entrada;     // Elige la entrada del canal 0 (0 = AN0, 1 = AN1)
@@ -246,8 +244,8 @@ int leer_entrada(unsigned char entrada)
     AD1CON1bits.SAMP = 1;
 
     // Esperar adquisición: 3000 ciclos = 50 us.
-    // Al cambiar de AN0 a AN1 el condensador del CAD debe cargarse a otra tensión, y el LDR
-    // puede tener una impedancia alta. Como hay 1 s entre muestras, esperar más no cuesta nada.
+    // Al alternar entre AN0 y AN1 el condensador de muestreo debe cargarse a la nueva tensión
+    // y el LDR puede presentar una impedancia elevada, por lo que se adopta un margen amplio.
     __delay32(3000);
 
     // Comenzar conversión

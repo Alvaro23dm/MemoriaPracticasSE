@@ -3,7 +3,7 @@
 #pragma config JTAGEN = OFF             // JTAG Enable bit (JTAG is disabled)
 
 // FPOR
-#pragma config BOREN = ON               //  (BOR is enabled)
+#pragma config BOREN = ON               // Brown-out Reset Enable bit (BOR is enabled)
 #pragma config ALTI2C1 = OFF            // Alternate I2C1 pins (I2C1 mapped to SDA1/SCL1 pins)
 #pragma config ALTI2C2 = OFF            // Alternate I2C2 pins (I2C2 mapped to SDA2/SCL2 pins)
 #pragma config WDTWIN = WIN25           // Watchdog Window Select bits (WDT Window is 25% of WDT period)
@@ -19,7 +19,7 @@
 #pragma config POSCMD = XT              // Primary Oscillator Mode Select bits (XT Crystal Oscillator Mode)
 #pragma config OSCIOFNC = OFF           // OSC2 Pin Function bit (OSC2 is clock output)
 #pragma config IOL1WAY = OFF            // Peripheral pin select configuration (Allow multiple reconfigurations)
-#pragma config FCKSM = CSECMD           // Clock Switching Mode bits (Both Clock switching and Fail-safe Clock Monitor are disabled)
+#pragma config FCKSM = CSECMD           // Clock Switching Mode bits (Clock switching is enabled, Fail-safe Clock Monitor is disabled)
 
 // FOSCSEL
 #pragma config FNOSC = PRI              // Oscillator Source Selection (Primary Oscillator (XT, HS, EC))
@@ -47,14 +47,14 @@ void init_clock_signal(void)
     
     // Configure Oscillator to operate the device at 119.808 MHz
     // Fosc = Fin*M/(N1*N2), Fcy = Fosc/2
-    // Fosc = 7.3728*XX/(X*X) = 119.808 MHz
+    // Fosc = 7.3728*65/(2*2) = 119.808 MHz
     // Fcy = Fosc/2 = 59.904 MHz
 
     // Configure PLL prescaler, PLL postscaler and PLL divisor
 
-    PLLFBDbits.PLLDIV = 63; // M = PLLDIV + 2 = XX -> PLLDIV = XX - 2 = XX
-    CLKDIVbits.PLLPOST = 0; // N2 = X (Output/2)
-    CLKDIVbits.PLLPRE = 0; // N1 = X (Input/2)
+    PLLFBDbits.PLLDIV = 63; // M = PLLDIV + 2 = 65 -> PLLDIV = 65 - 2 = 63
+    CLKDIVbits.PLLPOST = 0; // N2 = 2 (Output/2)
+    CLKDIVbits.PLLPRE = 0; // N1 = 2 (Input/2)
     
     // clock switching to incorporate PLL
     __builtin_write_OSCCONH(0x03); // Initiate Clock Switch to Primary
@@ -70,7 +70,7 @@ void init_ports()
     TRISBbits.TRISB8 = 0;
 }
 
-void init_t1()
+void init_t45()
 {
     T4CONbits.TSIDL = 1;
     T4CONbits.TGATE = 0;
@@ -81,7 +81,6 @@ void init_t1()
     PR4 = 0xDC00;
     PR5 = 0x0011;
     
-    //FALTA ARREGLAR ESTO
     IPC7bits.T5IP = 7;
     IFS1bits.T5IF = 0;
     IEC1bits.T5IE = 1;
@@ -92,13 +91,13 @@ int main(void)
 {
     init_clock_signal();
     init_ports();
-    init_t1();
+    init_t45();
     
     while(1);
 }
 
 void __attribute__((interrupt(no_auto_psv))) _T5Interrupt(void)
 {
-     LATBbits.LATB8 = !LATBbits.LATB8;
+    LATBbits.LATB8 = !LATBbits.LATB8;
     IFS1bits.T5IF = 0;
 }
