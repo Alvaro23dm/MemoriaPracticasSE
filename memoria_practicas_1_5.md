@@ -1,10 +1,3 @@
-# Memoria de Prácticas: Sistemas Empotrados
-
-**Autores:** Álvaro Domínguez Martín, Rubén Serrano Cabello, Fátima Zahraa Akbarov Akbarova  
-**Asignatura:** Sistemas Empotrados  
-
----
-
 ## Índice
 
 1. [Práctica 1: Entrada-salida](#práctica-1-entrada-salida)
@@ -13,7 +6,7 @@
 4. [Práctica 4: Convertidor Analógico-Digital (CAD)](#práctica-4-convertidor-analógico-digital-cad)
 5. [Práctica 5: Watchdog Timer (WDT) y bajo consumo](#práctica-5-watchdog-timer-wdt-y-bajo-consumo)
 
----
+<div style="page-break-after: always;"></div>
 
 ## Práctica 1: Entrada-salida
 
