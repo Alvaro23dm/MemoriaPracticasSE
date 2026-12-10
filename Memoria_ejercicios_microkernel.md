@@ -165,14 +165,14 @@ int main(void) {
 RB8 (canal 2) genera una señal cada $200{,}0\text{ ms}$, el periodo pedido, y RB7 (canal 1) conmuta entre una señal y la siguiente (Figura 1).
 
 <figure align="center">
-  <img src="resources/Microkernel/20261204_201622.jpg" width="500">
+  <img src="resources/Practica6/20261204_201622.jpg" width="500">
   <figcaption><i>Figura 1: Señales de RB8 y RB7 con periodo de $200\text{ ms}$.</i></figcaption>
 </figure>
 
 Mientras RB8 genera la señal, conmuta con un periodo de $800\text{ ns}$ y RB7 se queda plana, porque P1 expulsa a P2 (Figura 2).
 
 <figure align="center">
-  <img src="resources/Microkernel/20261204_201745.jpg" width="500">
+  <img src="resources/Practica6/20261204_201745.jpg" width="500">
   <figcaption><i>Figura 2: Detalle de la señal de RB8.</i></figcaption>
 </figure>
 
@@ -237,7 +237,7 @@ int main(void) {
 La captura muestra el patrón esperado: 0 1, 0 2, 0 1 3, 0, 0 1 2 4, 0, 0 1 3, 0 2. El proceso 0 sale cada segundo y los demás cada 2, 3, 4 y 5 segundos, con las líneas sin mezclarse (Figura 3).
 
 <figure align="center">
-  <img src="resources/Microkernel/apartado2.png" width="600">
+  <img src="resources/Practica6/apartado2.png" width="600">
   <figcaption><i>Figura 3: Salida en minicom.</i></figcaption>
 </figure>
 
@@ -270,7 +270,7 @@ El mutex con techo 5 lo evita: al tomarlo, un proceso sube a prioridad 5 y nadie
 La salida es igual que en el ejercicio 2 y empieza por 0 1 2 3 4. En cada grupo salen primero los procesos de más prioridad, es decir, los de menor identificador (Figura 4).
 
 <figure align="center">
-  <img src="resources/Microkernel/apartado3.png" width="600">
+  <img src="resources/Practica6/apartado3.png" width="600">
   <figcaption><i>Figura 4: Salida en minicom.</i></figcaption>
 </figure>
 
@@ -366,6 +366,6 @@ int main(void) {
 Al enviar un 1 por minicom cambia el nivel de RB8 y al enviar un 2 cambia el de RB7, cada uno por separado (Figura 5). El resto de caracteres se ignora.
 
 <figure align="center">
-  <img src="resources/Microkernel/apartado4.jpeg" width="500">
+  <img src="resources/Practica6/apartado4.jpeg" width="500">
   <figcaption><i>Figura 5: Señales de RB8 y RB7 al enviar 1 y 2.</i></figcaption>
 </figure>
